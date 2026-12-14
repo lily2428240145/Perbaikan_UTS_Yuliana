@@ -4,13 +4,26 @@ const router = express.Router();
 
 const {
   createPosyandu,
-  getAllPosyandu
+  getAllPosyandu,
+  updatePosyandu,
+  deletePosyandu
 } = require('../controllers/posyanduController');
 
-// POST /posyandu
-router.post('/', createPosyandu);
+const {
+  verifyToken,
+  verifyAdmin
+} = require('../middlewares/authMiddleware');
 
 // GET /posyandu
 router.get('/', getAllPosyandu);
+
+// POST /posyandu (harus login)
+router.post('/', verifyToken, createPosyandu);
+
+// PUT /posyandu/:id (harus login)
+router.put('/:id', verifyToken, updatePosyandu);
+
+// DELETE /posyandu/:id (khusus admin)
+router.delete('/:id', verifyToken, verifyAdmin, deletePosyandu);
 
 module.exports = router;

@@ -6,6 +6,7 @@ const cors = require('cors');
 
 const connectDB = require('./config/database');
 
+const authRoutes = require('./routes/authRoutes');
 const posyanduRoutes = require('./routes/posyanduRoutes');
 const imunisasiRoutes = require('./routes/imunisasiRoutes');
 
@@ -17,7 +18,8 @@ const app = express();
 // Middleware CORS
 app.use(cors({
   origin: process.env.CORS_ORIGIN,
-  methods: ['GET', 'POST']
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // Membaca request JSON
@@ -31,6 +33,7 @@ app.get('/', (req, res) => {
 });
 
 // Routes
+app.use('/auth', authRoutes);
 app.use('/posyandu', posyanduRoutes);
 app.use('/imunisasi', imunisasiRoutes);
 

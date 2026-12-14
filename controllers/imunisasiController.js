@@ -32,7 +32,7 @@ const createImunisasi = async (req, res, next) => {
   }
 };
 
-// Menampilkan data imunisasi dengan filter dan projection
+// Menampilkan seluruh data imunisasi
 const getAllImunisasi = async (req, res, next) => {
   try {
     const filter = {};
@@ -54,7 +54,7 @@ const getAllImunisasi = async (req, res, next) => {
   }
 };
 
-// Menampilkan satu data imunisasi berdasarkan ID
+// Menampilkan detail imunisasi
 const getImunisasiById = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -83,8 +83,72 @@ const getImunisasiById = async (req, res, next) => {
   }
 };
 
+// Mengubah data imunisasi
+const updateImunisasi = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Format ID imunisasi tidak valid'
+      });
+    }
+
+    const imunisasi = await Imunisasi.findByIdAndUpdate(
+      id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!imunisasi) {
+      return res.status(404).json({
+        message: 'Data imunisasi tidak ditemukan'
+      });
+    }
+
+    res.status(200).json({
+      message: 'Data imunisasi berhasil diperbarui',
+      data: imunisasi
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Menghapus data imunisasi
+const deleteImunisasi = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Format ID imunisasi tidak valid'
+      });
+    }
+
+    const imunisasi = await Imunisasi.findByIdAndDelete(id);
+
+    if (!imunisasi) {
+      return res.status(404).json({
+        message: 'Data imunisasi tidak ditemukan'
+      });
+    }
+
+    res.status(200).json({
+      message: 'Data imunisasi berhasil dihapus'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createImunisasi,
   getAllImunisasi,
-  getImunisasiById
+  getImunisasiById,
+  updateImunisasi,
+  deleteImunisasi
 };
