@@ -1,6 +1,6 @@
 
 const mongoose = require('mongoose');
-const Imunisasi = require('../models/Imunisasi');
+const Imunisasi = require('../models/imunisasi');
 
 // Menambahkan data imunisasi
 const createImunisasi = async (req, res, next) => {
