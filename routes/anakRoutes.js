@@ -1,10 +1,11 @@
+
 const express = require('express');
 const router = express.Router();
 
 const {
-  createAnak,
   getAllAnak,
   getAnakById,
+  createAnak,
   updateAnak,
   deleteAnak
 } = require('../controllers/anakController');
@@ -14,19 +15,13 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// GET /anak
+// Melihat data anak: semua pengguna yang login
 router.get('/', verifyToken, getAllAnak);
-
-// GET /anak/:id
 router.get('/:id', verifyToken, getAnakById);
 
-// POST /anak (harus login)
-router.post('/', verifyToken, createAnak);
-
-// PUT /anak/:id (harus login)
-router.put('/:id', verifyToken, updateAnak);
-
-// DELETE /anak/:id (khusus admin)
+// Mengelola data anak: khusus admin
+router.post('/', verifyToken, verifyAdmin, createAnak);
+router.put('/:id', verifyToken, verifyAdmin, updateAnak);
 router.delete('/:id', verifyToken, verifyAdmin, deleteAnak);
 
 module.exports = router;

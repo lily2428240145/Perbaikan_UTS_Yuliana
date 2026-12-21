@@ -1,10 +1,11 @@
+
 const express = require('express');
 const router = express.Router();
 
 const {
-  createVaksin,
   getAllVaksin,
   getVaksinById,
+  createVaksin,
   updateVaksin,
   deleteVaksin
 } = require('../controllers/vaksinController');
@@ -14,19 +15,13 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// GET /vaksin
+// Melihat data vaksin: semua pengguna yang login
 router.get('/', verifyToken, getAllVaksin);
-
-// GET /vaksin/:id
 router.get('/:id', verifyToken, getVaksinById);
 
-// POST /vaksin (harus login)
-router.post('/', verifyToken, createVaksin);
-
-// PUT /vaksin/:id (harus login)
-router.put('/:id', verifyToken, updateVaksin);
-
-// DELETE /vaksin/:id (khusus admin)
+// Mengelola data vaksin: khusus admin
+router.post('/', verifyToken, verifyAdmin, createVaksin);
+router.put('/:id', verifyToken, verifyAdmin, updateVaksin);
 router.delete('/:id', verifyToken, verifyAdmin, deleteVaksin);
 
 module.exports = router;
