@@ -9,6 +9,8 @@ const connectDB = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const posyanduRoutes = require('./routes/posyanduRoutes');
 const imunisasiRoutes = require('./routes/imunisasiRoutes');
+const anakRoutes = require('./routes/anakRoutes');
+const vaksinRoutes = require('./routes/vaksinRoutes');
 
 const notFoundHandler = require('./middlewares/notFoundHandler');
 const errorHandler = require('./middlewares/errorHandler');
@@ -36,6 +38,8 @@ app.get('/', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/posyandu', posyanduRoutes);
 app.use('/imunisasi', imunisasiRoutes);
+app.use('/anak', anakRoutes);
+app.use('/vaksin', vaksinRoutes);
 
 // Penanganan URL tidak ditemukan
 app.use(notFoundHandler);

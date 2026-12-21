@@ -1,12 +1,58 @@
 
 const mongoose = require('mongoose');
 const Imunisasi = require('../models/imunisasi');
+const Counter = require('../models/Counter');
+
+// Membuat nomor catatan otomatis
+const generateNoCatatan = async () => {
+  const sekarang = new Date();
+
+  // Format tanggal untuk nomor: MMDDYY
+  const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+  const tanggal = String(sekarang.getDate()).padStart(2, '0');
+  const tahun = String(sekarang.getFullYear()).slice(-2);
+
+  const tanggalFormat = `${bulan}${tanggal}${tahun}`;
+
+  // ID counter berdasarkan tanggal agar urutan dimulai dari 001 setiap hari
+  const counterId = `IMN-${tanggalFormat}`;
+
+  let counter;
+
+  try {
+    counter = await Counter.findOneAndUpdate(
+      { _id: counterId },
+      { $inc: { sequence: 1 } },
+      {
+        new: true,
+        upsert: true,
+        setDefaultsOnInsert: true
+      }
+    );
+  } catch (error) {
+    // Menangani kemungkinan dua permintaan pertama datang bersamaan
+    if (error.code !== 11000) {
+      throw error;
+    }
+
+    counter = await Counter.findOneAndUpdate(
+      { _id: counterId },
+      { $inc: { sequence: 1 } },
+      { new: true }
+    );
+  }
+
+  const nomorUrut = String(counter.sequence).padStart(3, '0');
+
+  return `IMN-${tanggalFormat}-${nomorUrut}`;
+};
 
 // Menambahkan data imunisasi
 const createImunisasi = async (req, res, next) => {
   try {
     const {
-      noCatatan,
+      anakId,
+      vaksinId,
       namaAnak,
       usiaBulan,
       jenisVaksin,
@@ -14,8 +60,12 @@ const createImunisasi = async (req, res, next) => {
       posyanduId
     } = req.body;
 
+    const noCatatan = await generateNoCatatan();
+
     const imunisasi = await Imunisasi.create({
       noCatatan,
+      anakId,
+      vaksinId,
       namaAnak,
       usiaBulan,
       jenisVaksin,
@@ -42,7 +92,7 @@ const getAllImunisasi = async (req, res, next) => {
     }
 
     const imunisasi = await Imunisasi.find(filter)
-      .select('_id noCatatan namaAnak usiaBulan jenisVaksin');
+      .select('_id noCatatan namaAnak usiaBulan jenisVaksin anakId vaksinId createdAt');
 
     res.status(200).json({
       message: 'Data imunisasi berhasil diambil',
@@ -66,7 +116,9 @@ const getImunisasiById = async (req, res, next) => {
     }
 
     const imunisasi = await Imunisasi.findById(id)
-      .populate('posyanduId', 'kode nama');
+      .populate('posyanduId', 'kode nama')
+      .populate('anakId')
+      .populate('vaksinId');
 
     if (!imunisasi) {
       return res.status(404).json({
@@ -94,9 +146,12 @@ const updateImunisasi = async (req, res, next) => {
       });
     }
 
+    // Nomor catatan tidak boleh diubah melalui form edit
+    const { noCatatan, ...dataUpdate } = req.body;
+
     const imunisasi = await Imunisasi.findByIdAndUpdate(
       id,
-      req.body,
+      dataUpdate,
       {
         new: true,
         runValidators: true
