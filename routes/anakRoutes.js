@@ -5,6 +5,7 @@ const router = express.Router();
 const {
   getAllAnak,
   getAnakById,
+  getRiwayatImunisasiAnak,
   createAnak,
   updateAnak,
   deleteAnak
@@ -15,13 +16,17 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// Melihat data anak: semua pengguna yang login
-router.get('/', verifyToken, getAllAnak);
-router.get('/:id', verifyToken, getAnakById);
+// Semua fitur Anak khusus Admin
+router.use(verifyToken, verifyAdmin);
 
-// Mengelola data anak: khusus admin
-router.post('/', verifyToken, verifyAdmin, createAnak);
-router.put('/:id', verifyToken, verifyAdmin, updateAnak);
-router.delete('/:id', verifyToken, verifyAdmin, deleteAnak);
+router.get('/', getAllAnak);
+
+// Riwayat imunisasi anak
+router.get('/:id/riwayat', getRiwayatImunisasiAnak);
+
+router.get('/:id', getAnakById);
+router.post('/', createAnak);
+router.put('/:id', updateAnak);
+router.delete('/:id', deleteAnak);
 
 module.exports = router;

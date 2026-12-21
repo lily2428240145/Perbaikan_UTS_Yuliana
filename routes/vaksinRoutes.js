@@ -15,13 +15,13 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// Melihat data vaksin: semua pengguna yang login
-router.get('/', verifyToken, getAllVaksin);
-router.get('/:id', verifyToken, getVaksinById);
+// Semua fitur Vaksin khusus Admin
+router.use(verifyToken, verifyAdmin);
 
-// Mengelola data vaksin: khusus admin
-router.post('/', verifyToken, verifyAdmin, createVaksin);
-router.put('/:id', verifyToken, verifyAdmin, updateVaksin);
-router.delete('/:id', verifyToken, verifyAdmin, deleteVaksin);
+router.get('/', getAllVaksin);
+router.get('/:id', getVaksinById);
+router.post('/', createVaksin);
+router.put('/:id', updateVaksin);
+router.delete('/:id', deleteVaksin);
 
 module.exports = router;

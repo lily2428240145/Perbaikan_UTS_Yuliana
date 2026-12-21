@@ -14,16 +14,19 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// GET /posyandu
+// Semua fitur Posyandu khusus Admin
+router.use(verifyToken, verifyAdmin);
+
+// Melihat data Posyandu
 router.get('/', getAllPosyandu);
 
-// POST /posyandu (harus login)
-router.post('/', verifyToken, createPosyandu);
+// Menambahkan Posyandu
+router.post('/', createPosyandu);
 
-// PUT /posyandu/:id (harus login)
-router.put('/:id', verifyToken, updatePosyandu);
+// Mengedit Posyandu
+router.put('/:id', updatePosyandu);
 
-// DELETE /posyandu/:id (khusus admin)
-router.delete('/:id', verifyToken, verifyAdmin, deletePosyandu);
+// Menghapus Posyandu
+router.delete('/:id', deletePosyandu);
 
 module.exports = router;

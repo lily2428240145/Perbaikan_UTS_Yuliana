@@ -7,14 +7,11 @@ const Counter = require('../models/counter');
 const generateNoCatatan = async () => {
   const sekarang = new Date();
 
-  // Format tanggal untuk nomor: MMDDYY
   const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
   const tanggal = String(sekarang.getDate()).padStart(2, '0');
   const tahun = String(sekarang.getFullYear()).slice(-2);
 
   const tanggalFormat = `${bulan}${tanggal}${tahun}`;
-
-  // ID counter berdasarkan tanggal agar urutan dimulai dari 001 setiap hari
   const counterId = `IMN-${tanggalFormat}`;
 
   let counter;
@@ -30,7 +27,6 @@ const generateNoCatatan = async () => {
       }
     );
   } catch (error) {
-    // Menangani kemungkinan dua permintaan pertama datang bersamaan
     if (error.code !== 11000) {
       throw error;
     }
@@ -104,6 +100,73 @@ const getAllImunisasi = async (req, res, next) => {
   }
 };
 
+// Menampilkan laporan imunisasi harian
+const getLaporanHarian = async (req, res, next) => {
+  try {
+    const tanggal = req.query.tanggal;
+
+    // Membuat tanggal hari ini berdasarkan waktu lokal server
+    const sekarang = new Date();
+
+    const tanggalHariIni = [
+      sekarang.getFullYear(),
+      String(sekarang.getMonth() + 1).padStart(2, '0'),
+      String(sekarang.getDate()).padStart(2, '0')
+    ].join('-');
+
+    const tanggalDipilih = tanggal || tanggalHariIni;
+
+    // Validasi format tanggal YYYY-MM-DD
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalDipilih)) {
+      return res.status(400).json({
+        message: 'Format tanggal harus YYYY-MM-DD'
+      });
+    }
+
+    // Memisahkan tahun, bulan, dan hari
+    const [tahun, bulan, hari] = tanggalDipilih
+      .split('-')
+      .map(Number);
+
+    // Membuat tanggal berdasarkan waktu lokal
+    const awalHari = new Date(tahun, bulan - 1, hari);
+
+    // Memastikan tanggal yang dipilih benar-benar valid
+    if (
+      awalHari.getFullYear() !== tahun ||
+      awalHari.getMonth() !== bulan - 1 ||
+      awalHari.getDate() !== hari
+    ) {
+      return res.status(400).json({
+        message: 'Tanggal laporan tidak valid'
+      });
+    }
+
+    // Batas akhir adalah awal hari berikutnya
+    const akhirHari = new Date(tahun, bulan - 1, hari + 1);
+
+    const dataLaporan = await Imunisasi.find({
+      createdAt: {
+        $gte: awalHari,
+        $lt: akhirHari
+      }
+    })
+      .populate('anakId', 'namaAnak')
+      .populate('vaksinId', 'namaVaksin dosis')
+      .populate('posyanduId', 'nama kode')
+      .sort({ createdAt: 1 });
+
+    res.status(200).json({
+      message: 'Laporan imunisasi harian berhasil diambil',
+      tanggal: tanggalDipilih,
+      jumlah: dataLaporan.length,
+      data: dataLaporan
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Menampilkan detail imunisasi
 const getImunisasiById = async (req, res, next) => {
   try {
@@ -146,7 +209,6 @@ const updateImunisasi = async (req, res, next) => {
       });
     }
 
-    // Nomor catatan tidak boleh diubah melalui form edit
     const { noCatatan, ...dataUpdate } = req.body;
 
     const imunisasi = await Imunisasi.findByIdAndUpdate(
@@ -203,6 +265,7 @@ const deleteImunisasi = async (req, res, next) => {
 module.exports = {
   createImunisasi,
   getAllImunisasi,
+  getLaporanHarian,
   getImunisasiById,
   updateImunisasi,
   deleteImunisasi

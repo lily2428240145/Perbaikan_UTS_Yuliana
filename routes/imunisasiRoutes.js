@@ -5,6 +5,7 @@ const router = express.Router();
 const {
   createImunisasi,
   getAllImunisasi,
+  getLaporanHarian,
   getImunisasiById,
   updateImunisasi,
   deleteImunisasi
@@ -15,19 +16,26 @@ const {
   verifyAdmin
 } = require('../middlewares/authMiddleware');
 
-// GET /imunisasi
+// Semua fitur imunisasi khusus Admin
+router.use(verifyToken, verifyAdmin);
+
+// Menampilkan seluruh data imunisasi
 router.get('/', getAllImunisasi);
 
-// GET /imunisasi/:id
+// Menampilkan laporan imunisasi harian
+// Contoh: /imunisasi/laporan/harian?tanggal=2026-12-21
+router.get('/laporan/harian', getLaporanHarian);
+
+// Menampilkan detail imunisasi
 router.get('/:id', getImunisasiById);
 
-// POST /imunisasi (harus login)
-router.post('/', verifyToken, createImunisasi);
+// Menambahkan data imunisasi
+router.post('/', createImunisasi);
 
-// PUT /imunisasi/:id (harus login)
-router.put('/:id', verifyToken, updateImunisasi);
+// Mengubah data imunisasi
+router.put('/:id', updateImunisasi);
 
-// DELETE /imunisasi/:id (khusus admin)
-router.delete('/:id', verifyToken, verifyAdmin, deleteImunisasi);
+// Menghapus data imunisasi
+router.delete('/:id', deleteImunisasi);
 
 module.exports = router;

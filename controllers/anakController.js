@@ -1,6 +1,7 @@
 
 const mongoose = require('mongoose');
 const Anak = require('../models/anak');
+const Imunisasi = require('../models/imunisasi');
 
 // Menambahkan data anak
 const createAnak = async (req, res, next) => {
@@ -73,6 +74,45 @@ const getAnakById = async (req, res, next) => {
   }
 };
 
+// Menampilkan riwayat imunisasi anak
+const getRiwayatImunisasiAnak = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Format ID anak tidak valid'
+      });
+    }
+
+    const anak = await Anak.findById(id);
+
+    if (!anak) {
+      return res.status(404).json({
+        message: 'Data anak tidak ditemukan'
+      });
+    }
+
+    const riwayat = await Imunisasi.find({
+      anakId: id
+    })
+      .populate('vaksinId', 'namaVaksin dosis')
+      .populate('posyanduId', 'nama kode')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      message: 'Riwayat imunisasi berhasil diambil',
+      data: {
+        anak,
+        jumlahKunjungan: riwayat.length,
+        riwayat
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Mengubah data anak
 const updateAnak = async (req, res, next) => {
   try {
@@ -119,9 +159,6 @@ const deleteAnak = async (req, res, next) => {
       });
     }
 
-    // Anak yang sudah memiliki riwayat imunisasi tidak boleh dihapus
-    const Imunisasi = require('../models/imunisasi');
-
     const memilikiRiwayat = await Imunisasi.exists({
       anakId: id
     });
@@ -152,6 +189,7 @@ module.exports = {
   createAnak,
   getAllAnak,
   getAnakById,
+  getRiwayatImunisasiAnak,
   updateAnak,
   deleteAnak
 };
