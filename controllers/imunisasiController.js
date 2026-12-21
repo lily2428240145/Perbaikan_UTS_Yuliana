@@ -1,7 +1,7 @@
 
 const mongoose = require('mongoose');
 const Imunisasi = require('../models/imunisasi');
-const Counter = require('../models/Counter');
+const Counter = require('../models/counter');
 
 // Membuat nomor catatan otomatis
 const generateNoCatatan = async () => {
