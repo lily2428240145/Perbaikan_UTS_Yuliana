@@ -1,6 +1,6 @@
 
 const mongoose = require('mongoose');
-const Posyandu = require('../models/Posyandu');
+const Posyandu = require('../models/posyandu');
 
 // Menambahkan data posyandu
 const createPosyandu = async (req, res, next) => {
