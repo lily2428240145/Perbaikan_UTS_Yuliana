@@ -19,19 +19,28 @@ const app = express();
 
 // Middleware CORS
 app.use(cors({
-  origin: process.env.CORS_ORIGIN,
+  origin: process.env.CORS_ORIGIN || '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// Membaca request JSON
 app.use(express.json());
 
-// Halaman utama
+// Halaman utama untuk mengecek API
 app.get('/', (req, res) => {
   res.status(200).json({
     message: 'API Pencatatan Imunisasi berjalan!'
   });
+});
+
+// Pastikan database terhubung sebelum mengakses API
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Routes
@@ -47,20 +56,13 @@ app.use(notFoundHandler);
 // Penanganan error
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3000;
+// Jalankan server hanya ketika dijalankan secara lokal
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
 
-// Jalankan server setelah database terhubung
-const startServer = async () => {
-  try {
-    await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server berjalan di http://localhost:${PORT}`);
+  });
+}
 
-    app.listen(PORT, () => {
-      console.log(`Server berjalan di http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error('Server gagal dijalankan:', error.message);
-    process.exit(1);
-  }
-};
-
-startServer();
+module.exports = app;
